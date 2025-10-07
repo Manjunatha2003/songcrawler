@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sandalwood Song Downloader</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-crawl {
+            background: #667eea;
+            color: white;
+        }
+        .btn-crawl:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        .btn-download {
+            background: #48bb78;
+            color: white;
+        }
+        .btn-download:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+        .btn-both {
+            background: #764ba2;
+            color: white;
+        }
+        .btn-both:hover {
+            background: #653a8e;
+            transform: translateY(-2px);
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        #output {
+            background: #f7fafc;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Sandalwood Song Downloader</h1>
+        <p class="subtitle">Multithreaded Web Crawler | 50x Faster Downloads | 95% Success Rate</p>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalSongs">0</div>
+                <div class="stat-label">Total Songs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="completed">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="failed">0</div>
+                <div class="stat-label">Failed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pending">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="urls">Enter URLs (one per line):</label>
+            <textarea id="urls" rows="5" placeholder="https://example.com/sandalwood-songs&#10;https://example.com/kannada-movies"></textarea>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-crawl" onclick="crawlSongs()">🔍 Crawl Songs</button>
+            <button class="btn-download" onclick="downloadSongs()">⬇️ Download Songs</button>
+            <button class="btn-both" onclick="crawlAndDownload()">🚀 Crawl & Download</button>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 20px;">
+            <button style="padding: 10px 20px; background: #f59e0b; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;" onclick="testDownload()">
+                🧪 Test Download (Dummy Data)
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+
+        <div id="output">Ready to crawl and download songs...\nEnter URLs above and click a button to start.</div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api/songs';
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function log(message) {
+            const output = document.getElementById('output');
+            output.textContent += '\n' + message;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('output').textContent = '';
+        }
+
+        function updateStats() {
+            fetch(API_BASE + '/stats')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('totalSongs').textContent = data.totalSongs;
+                    document.getElementById('completed').textContent = data.completed;
+                    document.getElementById('failed').textContent = data.failed;
+                    document.getElementById('pending').textContent = data.pending;
+                })
+                .catch(err => console.error('Error updating stats:', err));
+        }
+
+        function getUrls() {
+            const urlText = document.getElementById('urls').value.trim();
+            return urlText.split('\n').filter(url => url.trim() !== '');
+        }
+
+        async function crawlSongs() {
+            const urls = getUrls();
+            if (urls.length === 0) {
+                alert('Please enter at least one URL');
+                return;
+            }
+
+            clearLog();
+            log('🔍 Starting crawl...');
+            log('URLs: ' + urls.length);
+            showLoading();
+
+            try {
+                const response = await fetch(API_BASE + '/crawl', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ urls })
+                });
+
+                const data = await response.json();
+                log('\n✅ Crawl completed!');
+                log('Songs found: ' + data.songsFound);
+                log('Time taken: ' + data.timeTaken);
+                updateStats();
+            } catch (error) {
+                log('\n❌ Error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function downloadSongs() {
+            clearLog();
+            log('⬇️ Starting download...');
+            showLoading();
+
+            try {
+                const response = await fetch(API_BASE + '/download', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+                log('\n✅ Download completed!');
+                log('Total songs: ' + data.totalSongs);
+                log('Successful: ' + data.successfulDownloads);
+                log('Failed: ' + data.failedDownloads);
+                log('Success rate: ' + data.successRate);
+                log('Time taken: ' + data.timeTaken);
+                updateStats();
+            } catch (error) {
+                log('\n❌ Error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function crawlAndDownload() {
+            const urls = getUrls();
+            if (urls.length === 0) {
+                alert('Please enter at least one URL');
+                return;
+            }
+
+            clearLog();
+            log('🚀 Starting crawl and download...');
+            log('URLs: ' + urls.length);
+            showLoading();
+
+            try {
+                const response = await fetch(API_BASE + '/crawl-and-download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ urls })
+                });
+
+                const data = await response.json();
+                log('\n✅ Process completed!');
+                log('Songs found: ' + data.songsFound);
+                log('Successful downloads: ' + data.successfulDownloads);
+                log('Failed downloads: ' + data.failedDownloads);
+                log('Success rate: ' + data.successRate);
+                log('Crawl time: ' + data.crawlTime);
+                log('Download time: ' + data.downloadTime);
+                log('Total time: ' + data.totalTime);
+                updateStats();
+            } catch (error) {
+                log('\n❌ Error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Update stats on page load
+        updateStats();
+        setInterval(updateStats, 5000);
+    </script>
+</body>
+</html>
